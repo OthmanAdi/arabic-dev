@@ -3,6 +3,7 @@
 !.agents/skills/
 !.agents/TONE.md
 .astro/
+.cloudflare/
 .wrangler/
 .idea/
 .zed/

@@ -8,6 +8,7 @@
       "**",
       "!!**/.agents",
       "!**/.astro",
+      "!**/.cloudflare",
       "!**/dist",
       "!**/.wrangler",
       "!**/node_modules"

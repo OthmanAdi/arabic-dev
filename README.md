@@ -7,7 +7,7 @@ Arabic technical blog published at [arabic.dev](https://arabic.dev): articles an
 - Astro with MDX content collections
 - Tailwind CSS with `@tailwindcss/typography`
 - Mermaid diagrams rendered in the browser
-- Cloudflare Workers Static Assets, deployed from `dist/` with Wrangler
+- Cloudflare Workers Static Assets via `@astrojs/cloudflare`, configured in `cloudflare.config.ts` and deployed with `cf`
 - Biome for formatting and linting
 - Sitemap, RSS, Atom feeds, and generated Open Graph cards
 
@@ -20,10 +20,10 @@ Arabic technical blog published at [arabic.dev](https://arabic.dev): articles an
 
 ```bash
 npm ci
-npm run dev       # wrangler types, then astro dev
-npm run build     # wrangler types, then astro build
-npm run preview   # serve the existing build with Astro
-npm run preview:cf  # build and serve locally with Wrangler
+npm run dev         # start Astro dev server on the Cloudflare Vite runtime
+npm run build       # build static output into .cloudflare/output/v1/
+npm run preview     # serve the existing build with Astro on workerd
+npm run preview:cf  # build and serve locally with Astro on workerd
 ```
 
 Articles live in `src/content/posts/<category>/<slug>/index.md` (or `.mdx`), with their images in the same folder. Site pages live in `src/content/pages/`. Shared strings are in `src/constants.ts`.
@@ -43,7 +43,7 @@ npm run new-article -- <category> <slug>  # scaffold an article from the templat
 
 Cloudflare Workers Builds handles deployments through the connected GitHub repository, with Preview Builds enabled for non-production branches.
 Build and deployment commands are configured in the Worker's **Settings > Build** section in Cloudflare.
-`wrangler.jsonc` targets the `arabic.dev` custom domain and defines native Worker Preview settings.
+`cloudflare.config.ts` targets the `arabic.dev` custom domain and defines native Worker Preview settings.
 Pushed non-production branches of this repository get a Preview at `https://<preview-name>.contribution.arabic.dev`, and Cloudflare posts the link on the pull request.
 For pull requests from this repository, `.github/workflows/pr-preview-comment.yml` posts the expected URL without waiting for the Cloudflare build.
 The `contribution.arabic.dev` custom domain serves Preview traffic only, and `public/_headers` marks it `noindex`.

@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import cloudflare from "@astrojs/cloudflare";
 import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
@@ -201,6 +202,12 @@ const umamiAnalytics = () => {
 };
 
 export default defineConfig({
+    adapter: cloudflare({
+        imageService: "compile",
+        // Feed endpoints call satteri's native N-API binding during prerendering.
+        prerenderEnvironment: "node",
+    }),
+    session: false,
     build: {
         inlineStylesheets: "always",
     },

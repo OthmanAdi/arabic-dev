@@ -2,8 +2,8 @@
 /**
  * Autoindex: notify search engines (IndexNow) about the site's URLs.
  *
- * Reads the freshly built sitemap (dist/sitemap-index.xml, which may be a
- * sitemap index pointing at child sitemaps), extracts every <loc>, and POSTs
+ * Reads the freshly built sitemap (.cloudflare/output/v1/workers/default/assets/sitemap-index.xml,
+ * which may be a sitemap index pointing at child sitemaps), extracts every <loc>, and POSTs
  * the full URL list to the IndexNow API in bulk. The API accepts up to 10,000
  * URLs per request, so the list is split into batches of that size.
  *
@@ -17,7 +17,7 @@
  * Env:
  *   INDEXNOW_KEY   (required) the verified IndexNow API key.
  *   INDEXNOW_HOST  (optional) host to submit for. Defaults to the site host.
- *   SITEMAP_PATH   (optional) path to the sitemap. Defaults to dist/sitemap-index.xml.
+ *   SITEMAP_PATH   (optional) path to the sitemap. Defaults to .cloudflare/output/v1/workers/default/assets/sitemap-index.xml.
  *   DRY_RUN        (optional) "1" to print what would be submitted without sending.
  */
 
@@ -60,7 +60,9 @@ const collectUrls = (path, seen = new Set()) => {
     return locs.map(unescapeXml).filter(Boolean);
 };
 
-const sitemapPath = resolve(process.env.SITEMAP_PATH ?? "dist/sitemap-index.xml");
+const sitemapPath = resolve(
+    process.env.SITEMAP_PATH ?? ".cloudflare/output/v1/workers/default/assets/sitemap-index.xml",
+);
 const dryRun = process.env.DRY_RUN === "1";
 
 const urls = [...new Set(collectUrls(sitemapPath))];
