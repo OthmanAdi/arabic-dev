@@ -26,7 +26,10 @@ const activeSections = (Object.keys(post_sections) as PostSection[]).filter((sec
             الأحدث إلى الأقدم.
         </p>
         {activeSections.length > 0 && (
-            <nav aria-label="أقسام المقالات" class="mt-5 flex flex-wrap items-center gap-2 text-sm">
+            <nav
+                aria-label="أقسام المقالات"
+                class="archive-filters mt-5 flex flex-wrap items-center gap-2 text-sm"
+            >
                 <a
                     href="/posts/"
                     aria-current="page"
