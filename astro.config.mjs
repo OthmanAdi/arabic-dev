@@ -207,6 +207,8 @@ export default defineConfig({
         // Feed endpoints call satteri's native N-API binding during prerendering.
         prerenderEnvironment: "node",
     }),
+    // Keep KV sessions disabled; otherwise @astrojs/cloudflare adds a SESSION KV
+    // binding that cf deploy attempts to auto-provision.
     session: false,
     build: {
         inlineStylesheets: "always",
