@@ -2,13 +2,14 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import cloudflare from "@astrojs/cloudflare";
-import { satteri } from "@astrojs/markdown-satteri";
+import { satteri, satteriHeadingIdsPlugin } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
 import { codeBlockDirection } from "./src/code-direction.mjs";
+import { headingAnchors } from "./src/heading-anchors.mjs";
 import { untrustedMarkdownForPosts } from "./src/markdown-safety.mjs";
 
 const UMAMI_WEBSITE_ID =
@@ -228,7 +229,7 @@ export default defineConfig({
         processor: satteri({
             features: { directive: true },
             mdastPlugins: [untrustedMarkdownForPosts, callouts],
-            hastPlugins: [externalLinks, mermaidBlocks],
+            hastPlugins: [externalLinks, mermaidBlocks, satteriHeadingIdsPlugin(), headingAnchors],
         }),
         shikiConfig: {
             themes: { light: "vitesse-light", dark: "vitesse-dark" },
