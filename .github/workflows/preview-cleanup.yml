@@ -1,7 +1,7 @@
 name: Delete PR Preview
 
 on:
-  pull_request:
+  pull_request_target:
     types: [closed]
 
 # Read-only access to fetch cloudflare.config.ts; the job writes nothing to GitHub.
@@ -11,9 +11,11 @@ permissions:
 jobs:
   delete-preview:
     name: Delete Worker Preview
-    # Workers Builds only builds branches of this repository. Fork PRs have no
-    # Preview, and GitHub does not pass them repository secrets.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # Delete Previews for non-production branches of this repository and for fork PRs (including deleted forks).
+    if: >-
+      github.event.pull_request.head.repo == null ||
+      github.event.pull_request.head.repo.full_name != github.repository ||
+      github.event.pull_request.head.ref != github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -72,8 +74,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WORKER_NAME: ${{ steps.worker.outputs.name }}
-          # Workers Builds names each Preview after its branch.
-          PREVIEW_NAME: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          # Workers Builds names same-repository Previews after their branch; fork PR Previews use pr-<number>.
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
 
@@ -84,6 +89,16 @@ jobs:
           if [[ ! "${CLOUDFLARE_ACCOUNT_ID:-}" =~ ^[0-9a-f]{32}$ ]]; then
             echo "::error::The CLOUDFLARE_ACCOUNT_ID repository secret is missing or malformed."
             exit 1
+          fi
+
+          if [[ -n "$HEAD_REPO" && "$HEAD_REPO" == "$BASE_REPO" ]]; then
+            PREVIEW_NAME="$HEAD_REF"
+          else
+            if [[ ! "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+              echo "::error::Invalid pull request number: ${PR_NUMBER}"
+              exit 1
+            fi
+            PREVIEW_NAME="pr-${PR_NUMBER}"
           fi
 
           preview="$(jq -rn --arg name "$PREVIEW_NAME" '$name | @uri')"

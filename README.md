@@ -55,8 +55,9 @@ Pushed non-production branches of this repository get a Preview at `https://<pre
 For pull requests from this repository, `.github/workflows/pr-preview-comment.yml` posts the expected URL without waiting for the Cloudflare build.
 The `contribution.arabic.dev` custom domain serves Preview traffic only, and `public/_headers` marks it `noindex`.
 If the preview hostname changes in `cloudflare.config.ts`, update `public/_headers` and `.github/workflows/pr-preview-comment.yml` together.
-Pull requests from forks are not known to trigger Preview Builds.
-Workers Builds does not delete Previews, so `.github/workflows/preview-cleanup.yml` deletes a branch's Preview when its pull request is merged or closed.
+Pull requests from forks do not trigger Cloudflare Workers Builds, so `.github/workflows/ci.yml` uploads static preview assets when a fork pull request build succeeds.
+`.github/workflows/fork-pr-preview.yml` runs on `workflow_run` from `main`, waits for maintainer approval on the `fork-preview` GitHub Environment, deploys to `https://pr-<number>.contribution.arabic.dev` with `public/_headers` from `main`, and posts or updates the preview comment.
+Workers Builds does not delete Previews, so `.github/workflows/preview-cleanup.yml` runs on `pull_request_target` (`closed`) under a scoped Actions policy and deletes same-repository branch Previews and `pr-<number>` fork Previews when a pull request is merged or closed.
 It calls the Cloudflare API with the `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit) and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
 In `astro.config.mjs`, keep `prerenderEnvironment: "node"` (RSS and Atom feed prerendering uses `@astrojs/markdown-satteri`'s native binding) and `session: false` (otherwise `@astrojs/cloudflare` v15 enables KV sessions by default and adds a `SESSION` KV binding that `cf deploy` attempts to auto-provision).
 
